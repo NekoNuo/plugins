@@ -263,6 +263,21 @@ magpie provider test mistral-vibe
 
 > 首次添加插件时 magpie 会自动下载 Bun 运行时（约 110MB），之后所有插件都跑在它上面。
 
+### 版本与更新（不发布 npm，只认 Git tag）
+
+本项目**不发布到 npm**，`package.json` 里的 `name` 只用于缠包和本地安装，直接 `npm publish` 会被拒（这个包名属于别人）。分发只走 Git：
+
+| 要什么 | 怎么做 |
+| --- | --- |
+| 看有哪些版本 | `git tag -l 'v*'`，或 GitHub 的 Tags 页面 |
+| 装某个固定版本 | `magpie plugin add github:handsomezhuzhu/MistralVibe2API#v0.1.1` |
+| 装最新的 master | `magpie plugin add github:handsomezhuzhu/MistralVibe2API` |
+| 更新已装的插件 | `magpie plugin update mistral-vibe`（拉最新提交），或先改成指向某个 tag |
+| 本地验证某个 tag | `git checkout v0.1.1 && npm test` |
+
+当前版本对应 `package.json` 的 `version`，和 Git tag 一一对应（tag `v0.1.1` = 0.1.1）。
+
+
 插件选项（`magpie plugin options mistral-vibe '<json>'`）：
 
 | 选项 | 说明 |
@@ -340,6 +355,16 @@ magpie plugin options mistral-vibe '{
 VIBE_MAX_IMAGES=20                                          # 总开关
 VIBE_IMAGE_LIMITS='{"deepseek-v4-1-flash-1017": 16}'        # 按模型覆盖
 ```
+
+#### 在 magpie 下运行时：与 magpie 内置图片裁剪的关系
+
+本插件声明的上游地址是 `https://api.mistral.ai/v1`，因此 `yetone/magpie` 会把本插件识别为 Mistral 供应商，并在**把请求交给本插件 `fetch` 之前**先执行内置的 `mistralImageLimit`（见 magpie `internal/gateway/mistral_images.go`）：
+
+- **上限与步长**：硬编码上限 `20`、步长 `10`，超过 20 张时按 10 张一批把最旧的图片原地替换成 `[An earlier image is left out of this request.]`（即第 21–30 张保留 11–20 张，第 31–40 张保留 11–20 张）。
+- **为什么不是一直留 20 张**：这是 magpie 专门做的 **Prompt Prefix Cache 保护**（如果每多 1 张就踢掉 1 张，每轮都会改动靠前的历史前缀，导致长对话每轮缓存失效；10 张一批可让中间 9 轮前缀字节级一致）。所以看到 token 在第 21、31 轮呈锯齿状回落是正常现象，不是 bug。
+- **与本插件开关的叠加效果**：
+  - **上限 ≥ 20 的模型**（DeepSeek V4.1 Flash 20 张、Large 4 / GLM 5.3 Flash 100 张）：在 magpie 下请求到达本插件前就已被压到 11–20 张，因此 DeepSeek 默认已受 magpie 保护，Large 4 / GLM 5.3 Flash 在 magpie 里也无法超过 20 张（想放开到 100 张需走独立反代）。
+  - **上限 < 20 的模型**（Medium 3.5 / `mistral-vibe-cli-*` 的 8 张，或手动把 `imageLimits` 调到 `< 20`）以及**独立反代模式**：magpie 不会提前截到 8 张以下，此时由本插件的 `maxImages` 接管，严格保留最新 N 张并替换为官方 CLI 原句。
 
 
 ## Key 类型识别与计费归属
