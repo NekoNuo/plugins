@@ -3,7 +3,7 @@
   <a href="README.en.md"><img src="https://img.shields.io/badge/English-2da44e?style=for-the-badge" alt="English"></a>
 </p>
 
-# spatialmind-auth（中文版）
+# 大势智慧SpatialMind自动签到插件
 
 [Magpie](https://usemagpie.ai) / [OpenCode](https://opencode.ai) 的 provider 插件，登录
 [SpatialMind](https://www.daspatial.com/products/SpatialMind/)（本地质空 AI 桌面应用，云端
@@ -13,7 +13,7 @@
   按一次签到，结果显示在账号的 Usage 卡片上；Settings 里的 *Check in now* 按钮可立即签到。
 - **积分余额**：账号的积分余额显示为 Usage 卡片上的积分钱包窗口，来自 `GET /api/billing/credits/balance`。
 
-本插件**不提供任何聊天模型**——SpatialMind 自己没有可给出的模型；此包只做登录、签到和余额。（非官方。）
+本插件**不提供任何聊天模型**——SpatialMind 自己没有可给出的模型；此包只做登录、签到和余额。
 
 ## 安装
 
@@ -58,6 +58,6 @@ client，回调落在本机回环 `http://127.0.0.1:<port>/callback`。令牌由
 
 ## 说明
 
-- 非官方：签到接口契约是从桌面端自身流量与管理端 API 读出的。这类“自动点击平台每日活动”的自动化
+- 签到接口契约是从桌面端自身流量与管理端 API 读出的。这类“自动点击平台每日活动”的自动化
   可能不符合 SpatialMind 的使用条款——使用前请自行确认其条款。
 - MIT 许可。
